@@ -1,0 +1,17 @@
+{
+ "arm": "mlp_adamw",
+ "n": 50000,
+ "seed": 5,
+ "cfg": {
+  "lr": 0.00892526837022595,
+  "weight_decay": 0.033708359174432864,
+  "head_init_mult": 1.6611046230671724,
+  "one_minus_beta2": 0.07980917027974244
+ },
+ "acc": 87.75,
+ "train_acc": 93.2,
+ "train_seconds": 33.93640370799403,
+ "diverged": false,
+ "final_loss": 0.2236311137676239,
+ "steps": 3000
+}

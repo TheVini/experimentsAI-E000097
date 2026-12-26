@@ -1,0 +1,16 @@
+# E000097. Training-set size x (dense vs ternary CNN), CIFAR-10, AdamW. Protocol of E000043 / E000011-r2 (12 independent random-search trials per arm AND size,
+# 3 tuning seeds, winner by mean validation accuracy over the 3 seeds), every run with the same number of optimizer steps whatever the training size.
+sampler_seed: 20261297
+n_trials: 12
+steps: 3000                # optimizer steps per run (batch 256, OneCycle-shaped schedule over the 3000 steps); a pass over the training subset is repeated until the steps are used
+tune_seeds: [1000, 1001, 1002]
+confirm_top: 3
+batch_size: 256
+sizes: [5000, 15000, 50000]       # training images in the FINAL runs; tuning uses the same size drawn from the 45k pool (50000 -> 45000) and a fixed clean 5k validation split
+tune_pool: 45000
+final_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]   # every seed draws a new random subset of the 50k training images (the same subset for both arms at a given seed)
+space:
+  adamw: {lr: [3.0e-4, 1.0e-2], weight_decay: [1.0e-5, 1.0e-1], head_init_mult: [0.1, 3.0], one_minus_beta2: [1.0e-3, 1.0e-1]}
+arms:
+  mlp_adamw:  "full-precision CNN with dense head, AdamW (the dense reference)"
+  tern_adamw: "absmean-ternary conv2-4 and head (E000007), AdamW"

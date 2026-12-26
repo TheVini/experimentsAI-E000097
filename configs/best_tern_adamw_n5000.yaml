@@ -1,0 +1,8 @@
+arm: tern_adamw
+head_init_mult: 0.14249951050062462
+lr: 0.004814430714341342
+n: 5000
+one_minus_beta2: 0.039326784294177665
+val_acc_mean3: 75.64
+val_acc_seed1000: 75.36
+weight_decay: 0.04372651451106905

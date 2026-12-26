@@ -1,0 +1,17 @@
+{
+ "arm": "tern_adamw",
+ "n": 45000,
+ "trial": 10,
+ "cfg": {
+  "lr": 0.000626736425195016,
+  "weight_decay": 0.0020998233078413663,
+  "head_init_mult": 2.88725279204843,
+  "one_minus_beta2": 0.05955750795252827
+ },
+ "acc": 81.36,
+ "train_acc": 85.17111111111112,
+ "train_seconds": 34.73100632400019,
+ "diverged": false,
+ "final_loss": 0.47407108545303345,
+ "steps": 3000
+}

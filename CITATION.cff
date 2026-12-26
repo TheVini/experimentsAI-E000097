@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this experiment, please cite it as below."
+title: "E000097: Does the accuracy penalty of ternary CNNs change with the size of the training set? CIFAR-10 at 5 000, 15 000 and 50 000 images"
+type: dataset
+authors:
+  - family-names: "Gomes de Barros"
+    given-names: "Vinicius"
+    orcid: "https://orcid.org/0009-0008-5124-9603"
+version: "1.0.0"
+date-released: "2026-12-26"
+license: CC-BY-4.0
+repository-code: "https://github.com/TheVini/experimentsAI-E000097"
+identifiers:
+  - type: url
+    value: "https://huggingface.co/spaces/Vigomba/experimentsAI"
+    description: "Hugging Face Space listing all published experiments"
+abstract: "Ternary (absmean) weights cost some accuracy against dense weights, but how the cost depends on the amount of training data is unknown. We trained a small CNN with dense and ternary weights on 5 000, 15 000 and 50 000 CIFAR-10 images for the same 3 000 AdamW steps, each arm tuned separately at every size (12 independent trials of 3 tuning seeds), with 10 seeds on new random subsets and the penalty computed per seed on the same subset. The pre-registered claim (the penalty changes by at least 1 pp between 5 000 and 50 000 images) is inconclusive: the penalty is -0.14 pp [-0.52, +0.25] at 5 000 images, +0.11 [-0.09, +0.31] at 15 000 and +1.00 [+0.64, +1.36] at 50 000, a change of +1.14 pp with a 95% interval [+0.64, +1.63] that does not clear the 1 pp margin. The ternary network is as accurate as the dense one on the small subsets. Scope is one CNN, one optimizer, one dataset and a fixed 3 000-step budget."
+keywords:
+  - "ternary"
+  - "training-set size"
+  - "CIFAR-10"
+  - "data scaling"

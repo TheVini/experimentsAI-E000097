@@ -1,0 +1,166 @@
+id: E000097
+title: Does the accuracy penalty of ternary CNNs change with the size of the training set? CIFAR-10 at 5 000, 15 000 and 50
+  000 images
+slug: training-size-ternary-penalty
+status: concluded
+derived_from: E000043
+techniques:
+- ternary weights (BitNet b1.58 absmean)
+- AdamW
+- training-set size (data scaling)
+- per-seed paired penalty
+- Welch confidence interval and TOST
+- independent tuning draws per cell
+references:
+- title: Trained ternary quantization on CIFAR-10 (arXiv:1612.01064), found in the 2026-12-25 search
+  url: https://arxiv.org/abs/1612.01064
+  reason: ternary ResNets match or slightly exceed full precision on full CIFAR-10; no training-set-size sweep
+- title: 'BitNet b1.58 Reloaded: State-of-the-art Performance Also on Smaller Networks (arXiv:2407.09527), found in the 2026-12-25
+    search'
+  url: https://arxiv.org/abs/2407.09527
+  reason: 1.58-bit needs about twice the hidden size to match 16-bit in small networks; model-size scaling, not data size
+- title: Designing strong baselines for ternary neural network quantization through support and mass equalization (arXiv:2306.17442),
+    found in the 2026-12-25 search
+  url: https://arxiv.org/abs/2306.17442
+  reason: suggests the best quantization objective depends on how much data is available
+- title: E000043, E000007, E000011-r2 (this repository)
+  url: https://github.com/TheVini/experimentsAI-E000043
+  reason: 'parents: the ternary CNN, the tuning protocol and the clean-label ternary effect at 50 000 images'
+fields:
+- quantization
+- data efficiency
+hypothesis:
+  h1: 'On CIFAR-10 with the CNN of E000007 trained for the same 3 000 AdamW steps at every size, each of the dense and the
+    absmean-ternary network tuned separately at every training size (12 independent trials of 3 tuning seeds) and evaluated
+    with 10 final seeds on the test set, the accuracy penalty of the ternary network (dense minus ternary, per seed on the
+    same random subset) changes by at least 1.0 percentage point (two-sided) between 5 000 and 50 000 training images: the
+    95% Welch interval of the change excludes the interval (-1, +1).'
+  h0: The change of the penalty between 5 000 and 50 000 images is equivalent to zero within +-1.0 pp (TOST, alpha 0.05, 90%
+    interval inside (-1, +1)); a change that is neither a difference nor equivalent is reported as inconclusive.
+  preregistered_on: '2026-12-25'
+  preregistered_commit: c584e9c
+authors:
+- family-names: Gomes de Barros
+  given-names: Vinicius
+  orcid: https://orcid.org/0009-0008-5124-9603
+version: 1.0.0
+license:
+  code: MIT
+  text: CC-BY-4.0
+keywords:
+- ternary
+- training-set size
+- CIFAR-10
+- data scaling
+pros:
+- Pre-registered design with equal tuning budget per arm and size (12 independent trials of 3 tuning seeds in each of 6 cells),
+  the same random subset for both arms at every seed, 10 seeds with new data per seed and an equal number of optimizer steps
+  for every size; the penalty at 50 000 images (+1.00 pp [+0.64, +1.36]) and the slope (+0.345 pp per doubling [+0.215, +0.475])
+  have intervals that exclude zero
+- 'Shows that the accuracy cost of ternary weights is not constant: absent at 5 000 and 15 000 images (-0.14 and +0.11 pp)
+  and about 1 pp at the full training set, which is directly useful when deciding whether ternarization is affordable for
+  a small data set'
+- 'Reports the verdict by the rule written in advance (inconclusive: the change is probably around 1 pp but the interval reaches
+  0.64) and the overfitting numbers behind it (training accuracy 99.99% to 100% at 5 000 images)'
+cons:
+- Three sizes, one CNN of about 0.3 million parameters, one optimizer (AdamW), one ternarization scheme, CIFAR-10 and 3 000
+  steps for every size, so the small sets are seen about 150 times and the large one about 15 times; a different step budget
+  could move each penalty
+- Ten seeds give a change interval 1.0 pp wide, which is why the verdict against a 1.0 pp margin is inconclusive; tuning with
+  12 trials is noisy and the largest size is tuned on 45 000 images
+- The middle size lies 0.30 pp below the straight line between the extremes, so the penalty is not linear in log size with
+  three points; the exact shape between 15 000 and 50 000 images is not resolved
+potential_benefits: Indicates that ternary weights cost almost no accuracy on CIFAR-10 subsets of 5 000 to 15 000 images but
+  about 1 pp on the full set, so small-data users can adopt ternarization with less accuracy risk
+conclusion: 'H1 is not supported: the change of the ternary penalty between 5 000 and 50 000 training images is inconclusive
+  by the pre-registered rule. Penalty (dense minus ternary test accuracy, per seed on the same subset, 10 seeds, 3 000 AdamW
+  steps, each arm tuned per size with 12 independent trials of 3 tuning seeds): -0.14 pp [-0.52, +0.25] at 5 000 images, +0.11
+  [-0.09, +0.31] at 15 000 and +1.00 [+0.64, +1.36] at 50 000. Change Delta = +1.14 pp, Welch 95% CI [+0.64, +1.63], p = 0.00014:
+  clearly above zero but the lower limit is below the 1.0 pp margin and the 90% interval [+0.73, +1.54] is not inside (-1,
+  +1), so neither a difference of at least 1 pp nor an equivalence is shown. Secondary: slope +0.345 pp per doubling of the
+  training set [+0.215, +0.475], +1.14 pp over the 10-fold range [+0.71, +1.58]; the middle size lies 0.30 pp below the straight
+  line between the extremes. Exploratory: the ternary network is as accurate as the dense one at 5 000 images (76.00% against
+  75.86%) and 15 000 (83.60% against 83.71%) and 1.00 pp worse at 50 000 (86.72% against 87.72%); both arms fit the 5 000-image
+  subset to 99.99% to 100% training accuracy (generalization gap 24 pp) while at 50 000 the ternary gap is 0.9 pp smaller
+  than the dense one. No run diverged (60 final runs). The expectation written before the run (a penalty near the 0.3 pp of
+  E000043 at 50 000 images and an inconclusive or no change) was wrong in magnitude: the 50 000-image penalty is 1.00 pp in
+  this fixed-3 000-step protocol, three times larger than in E000043 (30 epochs, about 5 300 steps, AdamW and Muon pooled).'
+abstract: 'Ternary (absmean) weights cost some accuracy against dense weights, but how the cost depends on the amount of training
+  data is unknown. We trained a small CNN with dense and ternary weights on 5 000, 15 000 and 50 000 CIFAR-10 images for the
+  same 3 000 AdamW steps, each arm tuned separately at every size (12 independent trials of 3 tuning seeds), with 10 seeds
+  on new random subsets and the penalty computed per seed on the same subset. The pre-registered claim (the penalty changes
+  by at least 1 pp between 5 000 and 50 000 images) is inconclusive: the penalty is -0.14 pp [-0.52, +0.25] at 5 000 images,
+  +0.11 [-0.09, +0.31] at 15 000 and +1.00 [+0.64, +1.36] at 50 000, a change of +1.14 pp with a 95% interval [+0.64, +1.63]
+  that does not clear the 1 pp margin. The ternary network is as accurate as the dense one on the small subsets. Scope is
+  one CNN, one optimizer, one dataset and a fixed 3 000-step budget.'
+concluded_on: '2026-12-26'
+findings:
+- id: F-173
+  kind: 'null'
+  statement: 'The pre-registered claim that the accuracy penalty of the ternary CNN changes by at least 1 pp between 5 000
+    and 50 000 CIFAR-10 training images is inconclusive (10 seeds, equal tuning budget per size, 3 000 steps): Delta = +1.14
+    pp, Welch 95% CI [+0.64, +1.63], p = 0.00014; the lower limit is below the 1.0 pp margin and the 90% interval [+0.73,
+    +1.54] is not inside (-1, +1).'
+- id: F-174
+  kind: positive
+  statement: 'The accuracy penalty of ternary weights on CIFAR-10 grows with the size of the training set: dense minus ternary
+    test accuracy is -0.14 pp [-0.52, +0.25] at 5 000 images, +0.11 [-0.09, +0.31] at 15 000 and +1.00 [+0.64, +1.36] at 50
+    000 (10 seeds, same subset for both arms); the regression slope is +0.345 pp per doubling [+0.215, +0.475].'
+- id: F-175
+  kind: 'null'
+  statement: 'Exploratory (uncorrected): both arms memorize the 5 000-image subset (training accuracy 100.00% dense and 99.99%
+    ternary, generalization gap 24.1 and 24.0 pp), so there is no sign that ternary weights act as a regularizer at small
+    data; at 50 000 images the ternary gap is 0.9 pp smaller (4.53 against 5.47 pp) but its test accuracy is 1.00 pp lower.'
+ers:
+  conclusion:
+    date: '2026-12-26'
+    N: 2.5
+    E: 3.0
+    R: 3.0
+    trl: 3
+    A: 2.0
+    C: 3.0
+    justification:
+      N: 'The two 2026-12-25 searches (snippet-level) found ternary results on full CIFAR-10, model-size scaling for 1.58-bit
+        networks and a suggestion that the best ternary quantization objective depends on data availability, but no sweep
+        of the training-set size for the ternary accuracy penalty of a CNN: a known comparison with a new controlled factor.'
+      E: 'The pre-registered claim is not confirmed (inconclusive): 10 seeds, three sizes, equal tuning budget per cell, penalty
+        +1.00 pp [+0.64, +1.36] at 50 000 images and change +1.14 pp [+0.64, +1.63] with p = 0.00014, but the interval does
+        not clear the 1.0 pp margin; one dataset and one CNN.'
+      R: Pinned uv.lock, committed code, plan pushed before the first run (commit c584e9c); one-command script; CIFAR-10 download
+        only; 01:38:39 of summed run time; no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small CNN; no application.'
+      A: 'Practical guidance on when ternarization is affordable: no accuracy loss on 5 000 to 15 000 images and about 1 pp
+        at 50 000 for a small CNN on CIFAR-10, a usable rule of thumb but only for this model and budget, not a gain on a
+        standard benchmark.'
+      C: Ternary and 1.58-bit networks and data-efficient training are active topics in the 2026 papers returned by the searches.
+    search_queries:
+    - ternary weight quantization-aware training data scaling small training set accuracy gap versus full precision regularization
+      effect
+    - BitNet b1.58 ternary networks scaling laws data size low-data regime penalty versus full precision CIFAR-10 subsets
+  last_commit:
+    date: '2026-12-26'
+    N: 2.5
+    E: 3.0
+    R: 3.0
+    trl: 3
+    A: 2.0
+    C: 3.0
+    justification:
+      N: 'The two 2026-12-25 searches (snippet-level) found ternary results on full CIFAR-10, model-size scaling for 1.58-bit
+        networks and a suggestion that the best ternary quantization objective depends on data availability, but no sweep
+        of the training-set size for the ternary accuracy penalty of a CNN: a known comparison with a new controlled factor.'
+      E: 'The pre-registered claim is not confirmed (inconclusive): 10 seeds, three sizes, equal tuning budget per cell, penalty
+        +1.00 pp [+0.64, +1.36] at 50 000 images and change +1.14 pp [+0.64, +1.63] with p = 0.00014, but the interval does
+        not clear the 1.0 pp margin; one dataset and one CNN.'
+      R: Pinned uv.lock, committed code, plan pushed before the first run (commit c584e9c); one-command script; CIFAR-10 download
+        only; 01:38:39 of summed run time; no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small CNN; no application.'
+      A: 'Practical guidance on when ternarization is affordable: no accuracy loss on 5 000 to 15 000 images and about 1 pp
+        at 50 000 for a small CNN on CIFAR-10, a usable rule of thumb but only for this model and budget, not a gain on a
+        standard benchmark.'
+      C: Ternary and 1.58-bit networks and data-efficient training are active topics in the 2026 papers returned by the searches.
+    search_queries:
+    - ternary weight quantization-aware training data scaling small training set accuracy gap versus full precision regularization
+      effect
+    - BitNet b1.58 ternary networks scaling laws data size low-data regime penalty versus full precision CIFAR-10 subsets
